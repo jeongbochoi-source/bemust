@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BEMUST Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"/>
+  <style>
+    :root {
+      --espresso: #3E2723;
+      --espresso-deep: #2a1a17;
+      --butter: #FFEDCA;
+      --butter-dim: #e8d5a8;
+      --butter-muted: #c9b88a;
+      --border: rgba(255,237,202,.12);
+      --border2: rgba(255,237,202,.07);
+      --card: rgba(255,237,202,.04);
+      --danger: #c0392b;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--espresso-deep);
+      color: var(--butter);
+      font-family: 'Pretendard', sans-serif;
+      font-size: .92rem;
+      min-height: 100vh;
+    }
+
+    /* LOGIN */
+    #login-screen {
+      position: fixed; inset: 0; z-index: 999;
+      background: var(--espresso-deep);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-box {
+      width: 100%; max-width: 360px;
+      border: 1px solid var(--border); padding: 3rem 2.5rem;
+      background: var(--espresso);
+    }
+    .login-logo {
+      font-size: 1.5rem; font-weight: 700; letter-spacing: .18em;
+      color: var(--butter); margin-bottom: .4rem;
+    }
+    .login-sub { font-size: .72rem; color: var(--butter-muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2.5rem; }
+    .login-box label { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--butter-muted); display: block; margin-bottom: .5rem; }
+    .login-box input {
+      width: 100%; padding: .75rem 1rem;
+      background: rgba(255,237,202,.06); border: 1px solid var(--border);
+      color: var(--butter); font-family: inherit; font-size: .9rem;
+      outline: none; transition: border .2s; margin-bottom: 1.2rem;
+    }
+    .login-box input:focus { border-color: var(--butter-muted); }
+    .btn-login {
+      width: 100%; padding: .85rem;
+      background: var(--butter); color: var(--espresso-deep);
+      font-family: inherit; font-size: .85rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      border: none; cursor: pointer; transition: background .2s;
+    }
+    .btn-login:hover { background: var(--butter-dim); }
+    .login-err { color: #e57373; font-size: .78rem; margin-top: .8rem; display: none; }
+
+    /* LAYOUT */
+    #app { display: none; min-height: 100vh; }
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      height: 56px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      background: rgba(42,26,23,.97); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-logo { font-size: 1.1rem; font-weight: 700; letter-spacing: .18em; color: var(--butter); }
+    .topbar-logo span { color: var(--butter-muted); font-weight: 400; font-size: .75rem; letter-spacing: .1em; margin-left: .8rem; text-transform: uppercase; }
+    .btn-logout {
+      font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--butter-muted); background: none; border: 1px solid var(--border);
+      padding: .4rem .9rem; cursor: pointer; transition: all .2s;
+    }
+    .btn-logout:hover { color: var(--butter); border-color: var(--butter-muted); }
+
+    .main { max-width: 860px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+    /* SECTION TITLE */
+    .sec-title {
+      font-size: .65rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--butter-muted); margin-bottom: 1.4rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sec-title::before { content:''; width: 18px; height: 1px; background: var(--butter-muted); }
+    .sec-divider { height: 1px; background: var(--border); margin: 3rem 0; }
+
+    /* CARD */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 1.8rem 2rem; margin-bottom: 1rem;
+    }
+
+    /* FORM */
+    .form-row { margin-bottom: 1.2rem; }
+    .form-row label {
+      display: block; font-size: .68rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--butter-muted); margin-bottom: .5rem;
+    }
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%; padding: .7rem 1rem;
+      background: rgba(255,237,202,.05); border: 1px solid var(--border);
+      color: var(--butter); font-family: inherit; font-size: .88rem;
+      outline: none; transition: border .2s; resize: vertical;
+    }
+    .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+      border-color: rgba(255,237,202,.35);
+    }
+    .form-row textarea { min-height: 120px; line-height: 1.7; }
+    .form-row select option { background: var(--espresso-deep); }
+    .form-hint { font-size: .72rem; color: rgba(255,237,202,.3); margin-top: .4rem; line-height: 1.6; }
+    .form-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* BUTTONS */
+    .btn-row { display: flex; gap: .8rem; margin-top: 1.6rem; align-items: center; }
+    .btn {
+      padding: .65rem 1.4rem; font-family: inherit; font-size: .78rem;
+      font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      border: none; cursor: pointer; transition: all .2s;
+    }
+    .btn-primary { background: var(--butter); color: var(--espresso-deep); }
+    .btn-primary:hover { background: var(--butter-dim); }
+    .btn-secondary { background: transparent; color: var(--butter-muted); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--butter-muted); color: var(--butter); }
+    .btn-danger { background: transparent; color: #e57373; border: 1px solid rgba(197,57,57,.3); }
+    .btn-danger:hover { background: rgba(197,57,57,.1); }
+
+    /* NOTICE LIST */
+    .notice-item {
+      border: 1px solid var(--border); padding: 1.2rem 1.5rem;
+      margin-bottom: .6rem; display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem;
+      background: rgba(255,237,202,.02); transition: background .18s;
+    }
+    .notice-item:hover { background: rgba(255,237,202,.05); }
+    .notice-item-left { flex: 1; min-width: 0; }
+    .notice-item-cat {
+      font-size: .6rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--butter);
+      border: 1px solid rgba(255,237,202,.3); padding: .18rem .5rem;
+      display: inline-block; margin-bottom: .5rem;
+    }
+    .notice-item-title { font-size: .9rem; color: var(--butter-dim); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notice-item-date { font-size: .75rem; color: rgba(255,237,202,.35); margin-top: .25rem; }
+    .notice-item-actions { display: flex; gap: .5rem; flex-shrink: 0; }
+    .btn-sm {
+      padding: .4rem .85rem; font-family: inherit; font-size: .68rem;
+      font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      border: 1px solid; cursor: pointer; transition: all .18s; background: transparent;
+    }
+    .btn-sm-edit { color: var(--butter-muted); border-color: var(--border); }
+    .btn-sm-edit:hover { color: var(--butter); border-color: var(--butter-muted); }
+    .btn-sm-del { color: #e57373; border-color: rgba(197,57,57,.25); }
+    .btn-sm-del:hover { background: rgba(197,57,57,.1); }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      background: var(--butter); color: var(--espresso-deep);
+      font-size: .82rem; font-weight: 700; letter-spacing: .08em;
+      padding: .8rem 1.4rem; transform: translateY(80px);
+      opacity: 0; transition: all .3s ease; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* COMPANY INFO */
+    .info-saved { font-size: .75rem; color: rgba(255,237,202,.4); margin-left: auto; }
+
+    /* EMPTY STATE */
+    .empty { text-align: center; padding: 3rem; color: rgba(255,237,202,.25); font-size: .85rem; }
+
+    /* PW CHANGE */
+    .pw-row { display: flex; gap: 1rem; align-items: flex-end; }
+    .pw-row .form-row { flex: 1; margin-bottom: 0; }
+
+    @media(max-width:600px){
+      .topbar { padding: 0 1.2rem; }
+      .main { padding: 2rem 1.2rem 5rem; }
+      .form-cols { grid-template-columns: 1fr; }
+      .notice-item { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">BEMUST</div>
+    <div class="login-sub">Admin Panel</div>
+    <label>비밀번호</label>
+    <input type="password" id="pw-input" placeholder="관리자 비밀번호 입력" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="btn-login" onclick="doLogin()">로그인</button>
+    <div class="login-err" id="login-err">비밀번호가 올바르지 않습니다.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">BEMUST <span>관리자</span></div>
+    <button class="btn-logout" onclick="doLogout()">로그아웃</button>
+  </div>
+
+  <div class="main">
+
+    <!-- 공고 목록 -->
+    <p class="sec-title">법인 공고 관리</p>
+    <div id="notice-list"></div>
+    <button class="btn btn-secondary" onclick="openAddForm()" style="margin-top:.5rem;">+ 새 공고 추가</button>
+
+    <!-- 공고 추가/편집 폼 -->
+    <div id="notice-form" style="display:none; margin-top:1.5rem;">
+      <div class="card">
+        <p class="sec-title" style="margin-bottom:1.5rem;" id="form-title-label">새 공고 작성</p>
+        <input type="hidden" id="f-id"/>
+        <div class="form-cols">
+          <div class="form-row">
+            <label>구분 (첫째 줄)</label>
+            <input type="text" id="f-cat1" placeholder="예: 설립"/>
+          </div>
+          <div class="form-row">
+            <label>구분 (둘째 줄)</label>
+            <input type="text" id="f-cat2" placeholder="예: 공고"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>제목</label>
+          <input type="text" id="f-title" placeholder="예: 주식회사 비머스트 법인 설립 공고"/>
+          <p class="form-hint">제목에서 줄바꿈이 필요한 경우 [br] 입력</p>
+        </div>
+        <div class="form-row">
+          <label>공고일</label>
+          <input type="date" id="f-date"/>
+        </div>
+        <div class="form-row">
+          <label>본문 내용</label>
+          <textarea id="f-body" placeholder="공고 본문을 입력하세요.&#10;&#10;줄바꿈은 Enter로, 단락 구분은 빈 줄로 해주세요."></textarea>
+          <p class="form-hint">굵은 글씨: **텍스트** 형식으로 입력</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveNotice()">저장</button>
+          <button class="btn btn-secondary" onclick="closeForm()">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+
+    <!-- 회사 정보 -->
+    <p class="sec-title">회사 정보</p>
+    <div class="card">
+      <div class="form-row">
+        <label>회사명</label>
+        <input type="text" id="ci-name" placeholder="주식회사 비머스트"/>
+      </div>
+      <div class="form-cols">
+        <div class="form-row">
+          <label>대표이사</label>
+          <input type="text" id="ci-ceo" placeholder="최병곤"/>
+        </div>
+        <div class="form-row">
+          <label>사업자등록번호</label>
+          <input type="text" id="ci-brn" placeholder="000-00-00000"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>주소</label>
+        <input type="text" id="ci-addr" placeholder="서울특별시 강남구 압구정로2길 46, 214-제이19호"/>
+      </div>
+      <div class="form-row">
+        <label>태그라인</label>
+        <input type="text" id="ci-tag" placeholder="Commerce that Must Exist — 모든 시장을 넘어, 탁월한 거래를 열다"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveCompany()">저장</button>
+        <span class="info-saved" id="ci-saved"></span>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+
+    <!-- 비밀번호 변경 -->
+    <p class="sec-title">보안</p>
+    <div class="card">
+      <div class="pw-row">
+        <div class="form-row">
+          <label>새 비밀번호</label>
+          <input type="password" id="new-pw1" placeholder="새 비밀번호"/>
+        </div>
+        <div class="form-row">
+          <label>비밀번호 확인</label>
+          <input type="password" id="new-pw2" placeholder="다시 입력"/>
+        </div>
+        <button class="btn btn-primary" onclick="changePw()" style="margin-bottom:0;flex-shrink:0;">변경</button>
+      </div>
+      <p class="form-hint" style="margin-top:.8rem;">초기 비밀번호: <strong style="color:var(--butter-muted)">bemust2026</strong> — 반드시 변경해 주세요.</p>
+    </div>
+
+    <div class="sec-divider"></div>
+
+    <!-- 배포 안내 -->
+    <p class="sec-title">Netlify 배포 안내</p>
+    <div class="card">
+      <p style="color:rgba(255,237,202,.5); line-height:2; font-size:.86rem;">
+        <strong style="color:var(--butter-dim);">1단계.</strong> <a href="https://netlify.com" target="_blank" style="color:var(--butter-muted);">netlify.com</a> 가입 (무료)<br>
+        <strong style="color:var(--butter-dim);">2단계.</strong> "Add new site" → "Deploy manually" 클릭<br>
+        <strong style="color:var(--butter-dim);">3단계.</strong> <code style="background:rgba(255,237,202,.08);padding:.1rem .4rem;">index.html</code>과 <code style="background:rgba(255,237,202,.08);padding:.1rem .4rem;">admin.html</code> 두 파일을 드래그앤드롭<br>
+        <strong style="color:var(--butter-dim);">4단계.</strong> 자동 생성된 URL 확인 (예: <em>bemust.netlify.app</em>)<br>
+        <strong style="color:var(--butter-dim);">5단계.</strong> 도메인 구매 후 "Domain settings"에서 연결<br>
+        <br>
+        <strong style="color:var(--butter-dim);">수정 후 반영 방법:</strong> 내용 수정 → Netlify에 파일 재업로드 (드래그앤드롭) → 자동 반영
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const DEFAULT_PW = 'bemust2026';
+  const STORAGE_KEY = 'bemust_data';
+
+  // ── 데이터 로드/저장 ──
+  function loadData() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+    return {
+      pw: DEFAULT_PW,
+      notices: [
+        { id:1, cat1:'설립', cat2:'공고', isNew:true,
+          title:'주식회사 비머스트 법인[br]설립 공고',
+          date:'2026-03-04',
+          body:'주식회사 비머스트는 상법 제289조에 의거하여 아래와 같이 법인 설립을 공고합니다.\n\n**상호:** 주식회사 비머스트\n**목적:** 전자상거래업, 광고대행업 및 관련 서비스업\n**본점 소재지:** 서울특별시 강남구 압구정로2길 46, 214-제이19호\n**대표이사:** 최병곤\n**설립연월일:** 2026년 3월 4일\n\n위와 같이 설립하였음을 공고합니다.\n\n2026년 3월 4일\n**주식회사 비머스트 대표이사 최병곤**'
+        }
+      ],
+      company: {
+        name: '주식회사 비머스트',
+        ceo: '최병곤',
+        brn: '000-00-00000',
+        addr: '서울특별시 강남구 압구정로2길 46, 214-제이19호',
+        tag: 'Commerce that Must Exist — 모든 시장을 넘어, 탁월한 거래를 열다'
+      }
+    };
+  }
+  function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+  let DATA = loadData();
+  let editingId = null;
+
+  // ── 로그인 ──
+  function doLogin() {
+    const val = document.getElementById('pw-input').value;
+    if (val === DATA.pw) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      renderAll();
+    } else {
+      document.getElementById('login-err').style.display = 'block';
+    }
+  }
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('login-err').style.display = 'none';
+  }
+
+  // ── 렌더 ──
+  function renderAll() { renderNotices(); fillCompany(); }
+
+  function renderNotices() {
+    const el = document.getElementById('notice-list');
+    if (!DATA.notices.length) { el.innerHTML = '<div class="empty">등록된 공고가 없습니다.</div>'; return; }
+    el.innerHTML = DATA.notices.map(n => `
+      <div class="notice-item">
+        <div class="notice-item-left">
+          <span class="notice-item-cat">${n.cat1} ${n.cat2}</span>
+          <div class="notice-item-title">${n.title.replace('[br]',' ')}</div>
+          <div class="notice-item-date">${n.date}</div>
+        </div>
+        <div class="notice-item-actions">
+          <button class="btn-sm btn-sm-edit" onclick="openEditForm(${n.id})">편집</button>
+          <button class="btn-sm btn-sm-del" onclick="deleteNotice(${n.id})">삭제</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function fillCompany() {
+    const c = DATA.company;
+    document.getElementById('ci-name').value = c.name || '';
+    document.getElementById('ci-ceo').value = c.ceo || '';
+    document.getElementById('ci-brn').value = c.brn || '';
+    document.getElementById('ci-addr').value = c.addr || '';
+    document.getElementById('ci-tag').value = c.tag || '';
+  }
+
+  // ── 공고 폼 ──
+  function openAddForm() {
+    editingId = null;
+    document.getElementById('form-title-label').textContent = '새 공고 작성';
+    document.getElementById('f-id').value = '';
+    document.getElementById('f-cat1').value = '';
+    document.getElementById('f-cat2').value = '';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('f-body').value = '';
+    document.getElementById('notice-form').style.display = 'block';
+    document.getElementById('notice-form').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function openEditForm(id) {
+    const n = DATA.notices.find(x=>x.id===id); if(!n) return;
+    editingId = id;
+    document.getElementById('form-title-label').textContent = '공고 편집';
+    document.getElementById('f-id').value = id;
+    document.getElementById('f-cat1').value = n.cat1;
+    document.getElementById('f-cat2').value = n.cat2;
+    document.getElementById('f-title').value = n.title.replace('[br]','\n');
+    document.getElementById('f-date').value = n.date;
+    document.getElementById('f-body').value = n.body;
+    document.getElementById('notice-form').style.display = 'block';
+    document.getElementById('notice-form').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function closeForm() {
+    document.getElementById('notice-form').style.display = 'none';
+    editingId = null;
+  }
+
+  function saveNotice() {
+    const cat1 = document.getElementById('f-cat1').value.trim();
+    const cat2 = document.getElementById('f-cat2').value.trim();
+    const title = document.getElementById('f-title').value.trim().replace('\n','[br]');
+    const date  = document.getElementById('f-date').value;
+    const body  = document.getElementById('f-body').value.trim();
+    if (!cat1 || !title || !date || !body) { showToast('모든 항목을 입력해 주세요.', true); return; }
+
+    if (editingId) {
+      const idx = DATA.notices.findIndex(x=>x.id===editingId);
+      if (idx > -1) DATA.notices[idx] = { ...DATA.notices[idx], cat1, cat2, title, date, body };
+    } else {
+      const newId = Date.now();
+      DATA.notices.unshift({ id:newId, cat1, cat2, isNew:true, title, date, body });
+    }
+    saveData(DATA);
+    renderNotices();
+    closeForm();
+    showToast('공고가 저장되었습니다.');
+  }
+
+  function deleteNotice(id) {
+    if (!confirm('이 공고를 삭제하시겠습니까?')) return;
+    DATA.notices = DATA.notices.filter(x=>x.id!==id);
+    saveData(DATA);
+    renderNotices();
+    showToast('공고가 삭제되었습니다.');
+  }
+
+  // ── 회사 정보 ──
+  function saveCompany() {
+    DATA.company = {
+      name: document.getElementById('ci-name').value.trim(),
+      ceo:  document.getElementById('ci-ceo').value.trim(),
+      brn:  document.getElementById('ci-brn').value.trim(),
+      addr: document.getElementById('ci-addr').value.trim(),
+      tag:  document.getElementById('ci-tag').value.trim(),
+    };
+    saveData(DATA);
+    const el = document.getElementById('ci-saved');
+    el.textContent = '저장됨 ' + new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    showToast('회사 정보가 저장되었습니다.');
+  }
+
+  // ── 비밀번호 변경 ──
+  function changePw() {
+    const p1 = document.getElementById('new-pw1').value;
+    const p2 = document.getElementById('new-pw2').value;
+    if (!p1) { showToast('새 비밀번호를 입력해 주세요.', true); return; }
+    if (p1 !== p2) { showToast('비밀번호가 일치하지 않습니다.', true); return; }
+    DATA.pw = p1;
+    saveData(DATA);
+    document.getElementById('new-pw1').value = '';
+    document.getElementById('new-pw2').value = '';
+    showToast('비밀번호가 변경되었습니다.');
+  }
+
+  // ── 토스트 ──
+  let toastTimer;
+  function showToast(msg, isErr=false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isErr ? '#c0392b' : 'var(--butter)';
+    t.style.color = isErr ? '#fff' : 'var(--espresso-deep)';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
